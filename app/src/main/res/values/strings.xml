@@ -536,4 +536,18 @@
     <string name="carrier_nodes_save">Confirm</string>
     <string name="carrier_nodes_auto">Use automatic</string>
     <string name="carrier_nodes_auto_note">No selection continues with the automatic pair in %1$d s.</string>
+    <string name="wireless_adb_title">Wireless ADB</string>
+    <string name="wireless_adb_summary_off">Off · tap the switch to enable, auto-starts on boot</string>
+    <string name="wireless_adb_summary_working">Working…</string>
+    <string name="wireless_adb_summary_on_fixed">On · %1$s:%2$d · auto-starts on boot</string>
+    <string name="wireless_adb_summary_on_system">On · Wireless Debugging (system port) · auto-starts on boot</string>
+    <string name="wireless_adb_summary_permission">Permission needed · run Sesame root first, or grant once: %1$s</string>
+    <string name="wireless_adb_copy_hint">Tap to copy: %1$s</string>
+    <string name="wireless_adb_copied">Connect command copied</string>
+    <string name="wireless_adb_warning">Only keep this on on trusted Wi-Fi. Anyone on the network can try to connect.</string>
+    <string name="wireless_adb_channel_name">Wireless ADB</string>
+    <string name="wireless_adb_notif_starting">Starting…</string>
+    <string name="wireless_adb_notif_on_fixed">On · %1$s:%2$d</string>
+    <string name="wireless_adb_notif_on_system">On · Wireless Debugging (system port)</string>
+    <string name="wireless_adb_notif_permission">Permission needed</string>
 </resources>

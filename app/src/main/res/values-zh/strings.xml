@@ -528,4 +528,18 @@
     <string name="carrier_nodes_save">确认</string>
     <string name="carrier_nodes_auto">使用自动选择</string>
     <string name="carrier_nodes_auto_note">未选择将在 %1$d 秒后使用自动节点对。</string>
+    <string name="wireless_adb_title">无线 ADB</string>
+    <string name="wireless_adb_summary_off">已关闭 · 打开开关启用，开机自动启动</string>
+    <string name="wireless_adb_summary_working">处理中…</string>
+    <string name="wireless_adb_summary_on_fixed">已开启 · %1$s:%2$d · 开机自动启动</string>
+    <string name="wireless_adb_summary_on_system">已开启 · 无线调试（系统端口）· 开机自动启动</string>
+    <string name="wireless_adb_summary_permission">需要权限 · 先运行 Sesame root，或授权一次：%1$s</string>
+    <string name="wireless_adb_copy_hint">点按复制：%1$s</string>
+    <string name="wireless_adb_copied">连接命令已复制</string>
+    <string name="wireless_adb_warning">仅在可信 Wi-Fi 上保持开启。同一网络中的任何人都可以尝试连接。</string>
+    <string name="wireless_adb_channel_name">无线 ADB</string>
+    <string name="wireless_adb_notif_starting">启动中…</string>
+    <string name="wireless_adb_notif_on_fixed">已开启 · %1$s:%2$d</string>
+    <string name="wireless_adb_notif_on_system">已开启 · 无线调试（系统端口）</string>
+    <string name="wireless_adb_notif_permission">需要权限</string>
 </resources>

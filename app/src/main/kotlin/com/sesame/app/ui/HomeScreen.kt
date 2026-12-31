@@ -21,7 +21,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.RemoveCircleOutline
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,7 +51,13 @@ import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
+import com.sesame.app.wirelessadb.WirelessAdbController
+import com.sesame.app.wirelessadb.WirelessAdbLogic
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.preference.ArrowPreference
+import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -96,6 +113,8 @@ internal fun HomeScreen(
             }
             Spacer(Modifier.height(12.dp))
             StatusCard(copy)
+            Spacer(Modifier.height(12.dp))
+            WirelessAdbCard()
             /* One route entry: the sheet inside holds the backend banners
              * (GhostLock with syscall / carrier / DirtyFrag, and the timer). */
             val showRouteEntry = state.support.routeCandidates.size > 1 ||
@@ -417,6 +436,92 @@ private fun shizukuLine(status: ShizukuStatus, installed: Boolean): String = str
 /** `5.10.236-android12-9-…` reads as `5.10.236` on the identity line. */
 private fun shortRelease(release: String): String =
     release.substringBefore('-').ifBlank { release }
+
+/**
+ * Wireless ADB lives directly on the main screen: one standard switch.
+ * ON persists across reboot (boot receiver + watchdog, no root at boot);
+ * the status line only claims the fixed 5555 port when the socket was
+ * verified listening, otherwise it says system port / permission needed.
+ */
+@Composable
+private fun WirelessAdbCard() {
+    val context = LocalContext.current
+    val controller = remember { WirelessAdbController(context) }
+    val scope = rememberCoroutineScope()
+    var snapshot by remember { mutableStateOf(WirelessAdbLogic.Snapshot()) }
+    var busy by remember { mutableStateOf(false) }
+    var permissionNeeded by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        snapshot = withContext(Dispatchers.IO) { controller.snapshot() }
+    }
+
+    val summary = when {
+        busy -> stringResource(R.string.wireless_adb_summary_working)
+        permissionNeeded || snapshot.status == WirelessAdbLogic.Status.PERMISSION_NEEDED ->
+            stringResource(
+                R.string.wireless_adb_summary_permission,
+                WirelessAdbController.grantCommand(context.packageName),
+            )
+        snapshot.status == WirelessAdbLogic.Status.ON_FIXED_PORT ->
+            stringResource(
+                R.string.wireless_adb_summary_on_fixed,
+                snapshot.ipAddress ?: "?",
+                WirelessAdbLogic.FIXED_PORT,
+            )
+        snapshot.status == WirelessAdbLogic.Status.ON_SYSTEM_PORT ->
+            stringResource(R.string.wireless_adb_summary_on_system)
+        else -> stringResource(R.string.wireless_adb_summary_off)
+    }
+    val copiedMessage = stringResource(R.string.wireless_adb_copied)
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        insideMargin = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+        SwitchPreference(
+            checked = snapshot.desiredOn || permissionNeeded,
+            onCheckedChange = { requested ->
+                if (!busy) {
+                    busy = true
+                    scope.launch {
+                        val result = withContext(Dispatchers.IO) {
+                            if (requested) controller.enable() else controller.disable()
+                        }
+                        permissionNeeded =
+                            requested && result.status == WirelessAdbLogic.Status.PERMISSION_NEEDED
+                        snapshot = result
+                        busy = false
+                    }
+                }
+            },
+            title = stringResource(R.string.wireless_adb_title),
+            summary = summary,
+        )
+        snapshot.connectCommand?.let { command ->
+            Text(
+                text = stringResource(R.string.wireless_adb_copy_hint, command),
+                fontSize = 14.sp,
+                color = secondaryText(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        val clipboard =
+                            context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                        clipboard?.setPrimaryClip(ClipData.newPlainText("adb", command))
+                        Toast.makeText(context, copiedMessage, Toast.LENGTH_SHORT).show()
+                    }
+                    .padding(bottom = 4.dp),
+            )
+        }
+        Text(
+            text = stringResource(R.string.wireless_adb_warning),
+            fontSize = 12.sp,
+            color = secondaryText(),
+            modifier = Modifier.padding(bottom = 8.dp),
+        )
+    }
+}
 
 @Composable
 internal fun secondaryText(): Color =
