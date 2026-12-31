@@ -1,6 +1,9 @@
 package com.sesame.app.wirelessadb
 
-/** Pure, unit-testable state logic for the built-in Wireless ADB toggle. */
+/**
+ * Pure, unit-testable state logic for the built-in Wireless ADB toggle.
+ * See docs/wireless-adb.md for usage notes.
+ */
 object WirelessAdbLogic {
     const val FIXED_PORT = 5555
 
